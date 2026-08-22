@@ -1,0 +1,24 @@
+name: Automated PR Review
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          task: |
+            このPRをレビューしてください。次の観点を重視:
+            - ロジックの誤りとエッジケース
+            - 入力バリデーションの漏れ
+            - セキュリティ上の問題
+            - テストの不足
+            指摘はPRレビューコメントとして投稿してください。
