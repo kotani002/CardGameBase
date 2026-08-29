@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace CardGame
 {
     /// <summary>
     /// Cardの配列を管理する。抽出・シャッフル・初期化を担う。
     /// </summary>
+    [System.Serializable]
     public class Deck
     {
+        [SerializeField]
         private readonly List<Card> _cards = new List<Card>();
         public IReadOnlyList<Card> Cards => _cards;
         public int Count => _cards.Count;
@@ -41,15 +44,52 @@ namespace CardGame
 
         /// <summary>
         /// Fisher-Yatesによるシャッフル。UnityEngine.Random を使用。
+        /// Locationを元に、山札、手札、墓地を分けてシャッフルすることも可能。
         /// </summary>
-        public void Shuffle()
+        public void Shuffle(CardLocation location = CardLocation.Deck)
         {
-            for (int i = _cards.Count - 1; i > 0; i--)
+            var cardsToShuffle = _cards.Where(c => c.Location == location).ToList();
+            int n = cardsToShuffle.Count;
+            for (int i = 0; i < n - 1; i++)
             {
-                // UnityEngine.Random.Range(int, int) は max 排他
-                int j = UnityEngine.Random.Range(0, i + 1);
-                (_cards[i], _cards[j]) = (_cards[j], _cards[i]);
+                int j = UnityEngine.Random.Range(i, n);
+                var temp = cardsToShuffle[i];
+                cardsToShuffle[i] = cardsToShuffle[j];
+                cardsToShuffle[j] = temp;
             }
+            // シャッフル後の順序を元のリストに反映
+            int index = 0;
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                if (_cards[i].Location == location)
+                {
+                    _cards[i] = cardsToShuffle[index++];
+                }
+            }
+        }
+ 
+
+        /// <summary>
+        /// 山札から1枚引いて手札へ。順序は追加順（先入れ先出し）。
+        /// </summary>
+        public Card DrawToHand()
+        {
+            var card = _cards.FirstOrDefault(c => c.Location == CardLocation.Deck);
+            if (card != null) card.Location = CardLocation.Hand;
+            return card;
+        }
+
+        /// <summary>
+        /// 指定枚数を手札へ引く。
+        /// もしも山札が足りなければ、引ける枚数だけ引く。
+        /// 返却される配列の長さは、実際に引けた枚数
+        /// </summary>
+        public Card[] DrawToHand(int count)
+        {
+            var drawn = _cards.Where(c => c.Location == CardLocation.Deck)
+                              .Take(count).ToArray();
+            foreach (var c in drawn) c.Location = CardLocation.Hand;
+            return drawn;
         }
 
         /// <summary>
@@ -57,6 +97,15 @@ namespace CardGame
         /// </summary>
         public Card[] GetCardsByLocation(CardLocation location)
             => _cards.Where(c => c.Location == location).ToArray();
+
+        public void UpdateCardLocation(int cardId, CardLocation newLocation)
+        {
+            var card = _cards.FirstOrDefault(c => c.DefinitionId == cardId);
+            if (card != null)
+            {
+                card.Location = newLocation;
+            }
+        }
 
         /// <summary>
         /// 任意条件で抽出。
