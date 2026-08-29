@@ -7,6 +7,7 @@ namespace CardGame
     /// <summary>
     /// 実体としてのカード。定義(ID)への参照＋実行時ステータスを持つ。
     /// </summary>
+    [System.Serializable]
     public class Card
     {
         // 定義への参照（IDで管理）

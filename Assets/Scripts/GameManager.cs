@@ -4,17 +4,15 @@ using CardGame;
 public class GameManager : MonoBehaviour
 {
     [SerializeField]
-    private PlayerDataHolder playerDataHolder;
+    private PlayerDataHolder _playerDataHolder;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        playerDataHolder = new PlayerDataHolder();
+        _playerDataHolder.Initialize();
     }
-
-    // Update is called once per frame
-    void Update()
+    public void PlayerDrawCard(int count = 1)
     {
-        
+        _playerDataHolder.DrawCard(count);
     }
 }
